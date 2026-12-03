@@ -292,6 +292,16 @@ class TestInput(unittest.TestCase):
         self.assertEqual(form.get("textarea").value, "aaa")
         self.assertEqual(form.submit_fields(), [('textarea', "aaa")])
 
+    def test_disabled_fields(self):
+        app = self.callFUT()
+        res = app.get('/form.html')
+        form = res.forms.get("disabled_input_form")
+        self.assertEqual(form.submit_fields(), [('foo', 'bar')])
+        self.assertEqual(form.submit_fields(name='button'), [('foo', 'bar'), ('button', 'text')])
+
+        self.assertEqual(form.submit_fields(disabled=True), [('foo', 'bar'), ('foo', 'bar_disabled'), ('bar', 'foo_disabled')])
+        self.assertEqual(form.submit_fields(name='button', disabled=True), [('foo', 'bar'), ('foo', 'bar_disabled'), ('bar', 'foo_disabled'), ('button', 'text_disabled')])
+
 
 class TestFormLint(unittest.TestCase):
 

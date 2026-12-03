@@ -66,6 +66,13 @@ aaa</textarea>
         <!-- this input is equal (in the sense beautifulSoup checks equality)
              to that in outer_inputs_form -->
         <input name="bar" type="text" value="bar">
+        <form method="POST" id="disabled_input_form">
+            <input name="foo" type="text" value="bar">
+            <input name="foo" type="text" value="bar_disabled" disabled>
+            <input name="bar" type="text" value="foo_disabled" disabled>
+            <input name="button" type="submit" value="text_disabled" disabled>
+            <input name="button" type="submit" value="text">
+        </form>
 
     </body>
 </html>
