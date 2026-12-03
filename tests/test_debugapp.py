@@ -103,13 +103,9 @@ class TestTesting(unittest.TestCase):
         self.assertEqual(resp.status_int, 200)
 
     def test_errors(self):
-        try:
+        with self.assertRaises(AppError) as cm:
             self.app.get('/?errorlog=somelogs')
-            assert(False, "An AppError should be raised")
-        except AppError:
-            e = sys.exc_info()[1]
-            assert str(e) \
-                == "Application had errors logged:\nsomelogs"
+        assert str(cm.exception) == "Application had errors logged:\nsomelogs"
 
     def test_request_obj(self):
         res = self.app.get('/')
