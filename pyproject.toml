@@ -101,7 +101,7 @@ exclude_lines = [
 ]
 
 [tool.tox]
-env_list = ["py39", "py310", "py311", "py312", "coverage", "docs"]
+env_list = ["py39", "py310", "py311", "py312", "py313", "py314", "py315", "coverage", "docs"]
 skip_missing_interpreters = true
 
 [tool.tox.env_run_base]
