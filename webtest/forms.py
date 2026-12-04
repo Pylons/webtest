@@ -614,7 +614,7 @@ class Form:
 
         field.select_multiple(value, texts)
 
-    def submit(self, name=None, index=None, value=None, **args):
+    def submit(self, name=None, index=None, value=None, disabled=False, **args):
         """Submits the form.  If ``name`` is given, then also select that
         button (using ``index`` or ``value`` to disambiguate)``.
 
@@ -625,7 +625,7 @@ class Form:
         Returns a :class:`webtest.TestResponse` object.
 
         """
-        fields = self.submit_fields(name, index=index, submit_value=value)
+        fields = self.submit_fields(name, index=index, submit_value=value, disabled=disabled)
         if self.method.upper() != "GET":
             args.setdefault("content_type",  self.enctype)
         extra_environ = args.setdefault('extra_environ', {})
@@ -650,7 +650,7 @@ class Form:
                     uploads.append([name] + list(field.value))
         return uploads
 
-    def submit_fields(self, name=None, index=None, submit_value=None):
+    def submit_fields(self, name=None, index=None, submit_value=None, disabled=False):
         """Return a list of ``[(name, value), ...]`` for the current state of
         the form.
 
@@ -672,6 +672,9 @@ class Form:
         current_index = 0
         for name, field in self.field_order:
             if name is None:  # pragma: no cover
+                continue
+            # ignore disabled fields
+            if 'disabled' in field.attrs and not disabled:
                 continue
             if submit_name is not None and name == submit_name:
                 if index is not None and current_index == index:
