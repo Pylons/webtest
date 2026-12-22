@@ -6,6 +6,7 @@ import re
 from bs4 import BeautifulSoup
 from collections import OrderedDict
 from webtest import utils
+from webtest.compat import urlparse
 
 
 class NoValue:
@@ -643,7 +644,12 @@ class Form:
             args.setdefault("content_type",  self.enctype)
         extra_environ = args.setdefault('extra_environ', {})
         extra_environ.setdefault('HTTP_REFERER', str(self.response.request.url))
-        return self.response.goto(self.action, method=self.method,
+        action = self.action
+        if self.method.upper() == "GET":
+            # the fields replace the query string, like in a browser
+            action = urlparse.urljoin(self.response.request.url, action)
+            action = urlparse.urlsplit(action)._replace(query='').geturl()
+        return self.response.goto(action, method=self.method,
                                   params=fields, **args)
 
     def upload_fields(self):

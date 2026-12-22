@@ -8,6 +8,8 @@ News
 - Migrate the project to uv.
 - Fix radio groups not being submitted when their first option is disabled.
   A radio option is now skipped only if it is the selected one and disabled.
+- Submitting a form with the GET method now replaces the query string of its
+  action, like browsers do, instead of adding the fields to it.
 
 
 3.0.7 (2025-10-06)
