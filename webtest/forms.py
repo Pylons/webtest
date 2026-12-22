@@ -88,6 +88,9 @@ class Field:
         """
         self._value = value
 
+    def is_disabled(self):
+        return 'disabled' in self.attrs
+
     def __repr__(self):
         value = f'<{self.__class__.__name__} name="{self.name}"'
         if self.id:
@@ -239,6 +242,15 @@ class MultipleSelect(Field):
 
 class Radio(Select):
     """Field representing ``<input type="radio">``"""
+
+    def __init__(self, *args, **attrs):
+        super().__init__(*args, **attrs)
+        self.optionDisabled = []
+
+    def is_disabled(self):
+        # each option has its own disabled attribute
+        return self.selectedIndex is not None and \
+            self.optionDisabled[self.selectedIndex]
 
     def value__get(self):
         if self._forced_value is not NoValue:
@@ -490,6 +502,7 @@ class Form:
                                           'checked' in attrs,
                                           None))
                     field.optionPositions.append(pos)
+                    field.optionDisabled.append('disabled' in attrs)
                     if 'checked' in attrs:
                         field.selectedIndex = len(field.options) - 1
                     continue
@@ -674,7 +687,7 @@ class Form:
             if name is None:  # pragma: no cover
                 continue
             # ignore disabled fields
-            if 'disabled' in field.attrs and not disabled:
+            if field.is_disabled() and not disabled:
                 continue
             if submit_name is not None and name == submit_name:
                 if index is not None and current_index == index:

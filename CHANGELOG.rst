@@ -6,6 +6,8 @@ News
 
 - Nothing changed yet.
 - Migrate the project to uv.
+- Fix radio groups not being submitted when their first option is disabled.
+  A radio option is now skipped only if it is the selected one and disabled.
 
 
 3.0.7 (2025-10-06)
