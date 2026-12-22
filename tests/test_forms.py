@@ -337,6 +337,44 @@ class TestInput(unittest.TestCase):
         self.assertEqual(form.submit_fields(), [('size', 'xl')])
 
 
+class TestFormAction(unittest.TestCase):
+
+    def submit(self, form, url='/search'):
+        def app(environ, start_response):
+            req = Request(environ)
+            if req.headers.get('Referer'):
+                body = '%s %s?%s' % (req.method, req.path, req.query_string)
+            else:
+                body = '<html><body>%s</body></html>' % form
+            start_response('200 OK', [
+                ('Content-Type', 'text/html; charset=utf-8'),
+                ('Content-Length', str(len(body)))])
+            return [to_bytes(body)]
+        return webtest.TestApp(app).get(url).form.submit().text
+
+    def test_get_replaces_query_of_page(self):
+        form = '<form><input name="q" value="new"></form>'
+        self.assertEqual(self.submit(form, '/search?q=old&page=2'),
+                         'GET /search?q=new')
+
+    def test_get_replaces_query_of_action(self):
+        form = ('<form action="%s"><input name="q" value="new"></form>')
+        for action in ('/find?q=old', 'find?q=old#top', '?q=old',
+                       'http://localhost/find?q=old'):
+            path = '/search' if action.startswith('?') else '/find'
+            self.assertEqual(self.submit(form % action),
+                             'GET %s?q=new' % path)
+
+    def test_get_without_fields(self):
+        self.assertEqual(self.submit('<form action="/find?q=old"></form>'),
+                         'GET /find?')
+
+    def test_post_keeps_query_of_action(self):
+        form = ('<form method="post" action="/find?page=2">'
+                '<input name="q" value="new"></form>')
+        self.assertEqual(self.submit(form), 'POST /find?page=2')
+
+
 class TestFormLint(unittest.TestCase):
 
     def test_form_lint(self):
