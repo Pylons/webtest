@@ -129,5 +129,6 @@ class StopableWSGIServer(TcpWSGIServer):
             return True
         try:
             self.shutdown()
-        finally:
-            return False
+        except Exception:
+            pass
+        return False
