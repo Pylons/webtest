@@ -302,6 +302,40 @@ class TestInput(unittest.TestCase):
         self.assertEqual(form.submit_fields(disabled=True), [('foo', 'bar'), ('foo', 'bar_disabled'), ('bar', 'foo_disabled')])
         self.assertEqual(form.submit_fields(name='button', disabled=True), [('foo', 'bar'), ('foo', 'bar_disabled'), ('bar', 'foo_disabled'), ('button', 'text_disabled')])
 
+    def test_disabled_radio_options(self):
+        def submit_fields(first, second, **kwargs):
+            html = f'''<form>
+            <input type="radio" name="size" value="s" {first}>
+            <input type="radio" name="size" value="m" {second}>
+            <input type="text" name="foo" value="bar">
+            </form>'''
+            form = webtest.Form(webtest.TestResponse(html), html)
+            return form.submit_fields(**kwargs)
+
+        # only the selected option matters
+        self.assertEqual(
+            submit_fields('disabled', 'checked'), [('size', 'm'), ('foo', 'bar')])
+        self.assertEqual(
+            submit_fields('checked', 'disabled'), [('size', 's'), ('foo', 'bar')])
+        self.assertEqual(submit_fields('disabled', ''), [('foo', 'bar')])
+
+        self.assertEqual(submit_fields('checked disabled', ''), [('foo', 'bar')])
+        self.assertEqual(submit_fields('', 'checked disabled'), [('foo', 'bar')])
+        self.assertEqual(
+            submit_fields('', 'checked disabled', disabled=True),
+            [('size', 'm'), ('foo', 'bar')])
+
+    def test_select_radio_with_first_option_disabled(self):
+        html = '''<form>
+        <input type="radio" name="size" value="s" disabled>
+        <input type="radio" name="size" value="m">
+        </form>'''
+        form = webtest.Form(webtest.TestResponse(html), html)
+        form['size'] = 'm'
+        self.assertEqual(form.submit_fields(), [('size', 'm')])
+        form['size'].force_value('xl')
+        self.assertEqual(form.submit_fields(), [('size', 'xl')])
+
 
 class TestFormLint(unittest.TestCase):
 
