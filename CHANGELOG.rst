@@ -4,7 +4,8 @@ News
 3.0.8 (unreleased)
 ------------------
 
-- Nothing changed yet.
+- Don't re-decode PATH_INFO when extracting cookies after the app has
+  rewritten the WSGI environ (Django).
 - Migrate the project to uv.
 - Fix radio groups not being submitted when their first option is disabled.
   A radio option is now skipped only if it is the selected one and disabled.
